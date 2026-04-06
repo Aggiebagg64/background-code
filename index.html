@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Terminal</title>
+
+<link rel="icon" href="logo.png">
+
+<style>
+  body {
+    margin: 0;
+    background: black;
+    color: #ffff88;
+    font-family: monospace;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  #terminal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 20px;
+    white-space: pre-wrap;
+    overflow-y: scroll;
+  }
+
+  #terminal::-webkit-scrollbar {
+    display: none;
+  }
+
+  #terminal {
+    scrollbar-width: none;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 12px;
+    height: 1.2em;
+    background: currentColor;
+    margin-left: 2px;
+  }
+
+  /* Settings panel (hidden by default) */
+  #settings {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.8);
+    padding: 12px;
+    border: 1px solid currentColor;
+    font-size: 14px;
+
+    display: none;
+  }
+
+  #settings label {
+    display: block;
+    margin-top: 8px;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="terminal"></div>
+
+<div id="settings">
+  <label>Text Size</label>
+  <input type="range" id="fontSize" min="12" max="32" value="18">
+
+  <label>Typing Speed</label>
+  <input type="range" id="speed" min="1" max="200" value="30">
+
+  <label>Color</label>
+  <input type="color" id="colorPicker">
+</div>
+
+<script>
+const terminal = document.getElementById("terminal");
+const settings = document.getElementById("settings");
+const picker = document.getElementById("colorPicker");
+const fontSizeSlider = document.getElementById("fontSize");
+const speedSlider = document.getElementById("speed");
+
+let fullText = "";
+let i = 0;
+let output = "";
+let currentTimeout;
+
+/* Load your external code */
+fetch("hakercode.txt")
+  .then(res => res.text())
+  .then(text => {
+    fullText = text.repeat(50);
+    type();
+  });
+
+function type() {
+  if (i < fullText.length) {
+    output += fullText[i];
+    i++;
+  }
+
+  terminal.innerHTML = output + '<span class="cursor"></span>';
+  terminal.scrollTop = terminal.scrollHeight;
+
+  /* 🎯 use latest speed */
+  let speed = parseInt(speedSlider.value);
+
+  currentTimeout = setTimeout(type, speed + Math.random() * 30);
+}
+
+/* 🎛️ SPACE toggles settings */
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space") {
+    e.preventDefault();
+
+    settings.style.display =
+      settings.style.display === "none" ? "block" : "none";
+  }
+});
+
+/* 🎨 color */
+picker.addEventListener("input", () => {
+  document.body.style.color = picker.value;
+});
+
+/* 🔤 font size */
+fontSizeSlider.addEventListener("input", () => {
+  document.body.style.fontSize = fontSizeSlider.value + "px";
+});
+
+/* 🐢 speed (live update) */
+speedSlider.addEventListener("input", () => {
+  clearTimeout(currentTimeout);
+  type(); // restart typing with new speed
+});
+</script>
+
+</body>
+</html>
